@@ -1,0 +1,10 @@
+# Cross-compiles for Windows, with stand-ins for the few Visual Studio habits of iPlug2's build
+FROM registry.fedoraproject.org/fedora:44
+RUN dnf install -y --setopt=install_weak_deps=False mingw64-gcc-c++ mingw64-winpthreads-static cmake ninja-build git-core
+RUN mkdir -p /compat/include /compat/lib /compat/bin && cd /usr/x86_64-w64-mingw32/sys-root/mingw \
+ && for h in VersionHelpers.h Windows.h Shlwapi.h ShlObj.h ShellAPI.h CommCtrl.h Shellapi.h Shlobj.h Commdlg.h WinInet.h Windowsx.h; do \
+      l=$(echo $h | tr A-Z a-z); [ -f include/$l ] && echo "#include <$l>" > /compat/include/$h; done; \
+    ln -s $PWD/lib/libshlwapi.a /compat/lib/libShlwapi.a; \
+    printf '#!/bin/bash\nargs=(); for a in "$@"; do args+=("${a/#\\/I/-I}"); done; exec x86_64-w64-mingw32-windres "${args[@]}"\n' > /compat/bin/windres; \
+    printf '#!/bin/sh\n' > /compat/bin/attrib; chmod +x /compat/bin/*
+ENV PATH=/compat/bin:/usr/bin

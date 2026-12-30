@@ -36,3 +36,8 @@ manual/
 *.exe
 *.out
 *.app
+
+# Build output
+build/
+build.log
+dist/
